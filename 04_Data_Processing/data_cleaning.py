@@ -12,7 +12,7 @@ def process_evidence_log(base_dir):
     print(f"Đang đọc dữ liệu từ: {raw_file}...")
     df_raw = pd.read_excel(raw_file, sheet_name="Evidence_Log")
     
-    # 🌟 Chuẩn hóa tên cột: tự động loại bỏ khoảng trắng thừa
+    # Chuẩn hóa tên cột: tự động loại bỏ khoảng trắng thừa
     df_raw.columns = [str(col).strip() for col in df_raw.columns]
     print(f"Danh sách các cột đã ghi nhận: {df_raw.columns.tolist()}")
     
@@ -20,9 +20,8 @@ def process_evidence_log(base_dir):
     if "Data_Domain" not in df_raw.columns or "Mapped_PM_Tool" not in df_raw.columns:
         raise KeyError(f"Thiếu cột 'Data_Domain' hoặc 'Mapped_PM_Tool'. Các cột hiện có: {df_raw.columns.tolist()}")
 
-    # =============================================================
     # 1. LỌC VÀ CHUẨN HÓA DỮ LIỆU COST BASELINE
-    # =============================================================
+
     print("\n[1/2] Đang xử lý dữ liệu Cost Baseline...")
     df_cost = df_raw[
         (df_raw["Data_Domain"].astype(str).str.strip().str.lower() == "cost baseline") |
@@ -67,9 +66,8 @@ def process_evidence_log(base_dir):
     df_cost_clean.to_csv(cost_csv_path, index=False, encoding="utf-8-sig")
     print(f" Đã xuất thành công: {cost_csv_path} ({len(df_cost_clean)} bản ghi)")
 
-    # =============================================================
     # 2. LỌC VÀ CHUẨN HÓA DỮ LIỆU RISK REGISTER
-    # =============================================================
+
     print("\n[2/2] Đang xử lý dữ liệu Risk Register...")
     df_risk = df_raw[
         (df_raw["Data_Domain"].astype(str).str.strip().str.lower() == "risk register") |
