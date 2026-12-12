@@ -1,1 +1,9 @@
-
+Resource_ID,Resource_Name_Type,Category,Role_Description,Phase_Assigned,Quantity_FTE_Units,Cost_Allocation_USD,Security_Clearance_Req,Audit_Source
+RES-01,Lockheed Martin Core Software Engineering Team,Contractor Labor,"Architecture, COTS integration, E-Forms development",Phase 1 & Phase 2 (2006-2010),150 FTEs,"305,000,000",Top Secret / SCI,DOJ OIG Audit 06-14 / 10-22
+RES-02,PMO Support Contractor Personnel,Contractor Labor,"Program management support, schedule tracking, EVM analysis",Phase 1 & Phase 2 (2006-2010),60 Staff (77% of PMO),"45,000,000",Top Secret,GAO-07-19 / GAO-07-912
+RES-03,FBI In-House ITED Development Team,Internal FTE / Civil Service,"Scrum Master, Product Owner, Core Developers for Agile phase",Agile Transition & Sprints 1-33 (2010-2012),55 Engineers,"32,600,000",Top Secret / SCI,DOJ OIG Audit 11-01 / 12-08
+RES-04,Special Agent Field Evaluators (SFE),Internal End-Users,"Conduct UAT testing, workflow validation across 56 Field Offices",Agile Testing Phase (2012),700+ Special Agents,Operational Budget,Top Secret,DOJ OIG Audit 12-08
+RES-05,Booz Allen Hamilton IV&V Testing Team,Contractor Labor,"Independent verification, security auditing, performance testing",All Phases (2006-2014),20 Specialist FTEs,"18,500,000",Top Secret / SCI,DOJ OIG Audit 07-40 / 12-08
+RES-06,Field Office Hardware & Server Infrastructure,Hardware / Equipment,"Server refresh, storage arrays, network bandwidth upgrades at 56 offices",Phase 2 & Agile Phase (2009-2012),56 Field Office Clusters,"6,200,000",N/A (Physical Security),DOJ OIG Audit 10-03 / GAO-08-716R
+RES-07,COTS Software Licenses & Enterprise Middleware,Software / Licenses,"Commercial off-the-shelf software, web portal, enterprise service bus",Phase 1 & Phase 2 (2006-2010),Agency-wide License,"28,000,000",N/A,DOJ OIG Audit 07-40
+RES-08,ACS Data Migration & Extraction Tools,Software / Database,Automated extraction & conversion of legacy ACS unstructured case data,Phase 2 & Agile Phase (2008-2012),Enterprise Database Tool,"12,000,000",Top Secret,DOJ OIG Audit 10-03 / 12-38

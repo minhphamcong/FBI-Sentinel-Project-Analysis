@@ -1,1 +1,12 @@
-
+Milestone_ID,Phase_Name,Planned_Start,Planned_Finish,Actual_Start,Actual_Finish,Status,Delay_Months,Key_Deliverable,Audit_Source
+M-01,Pre-Acquisition & Vendor Selection,2005-03-01,2006-03-01,2005-03-01,2006-03-13,Completed,0,Contract Award to Lockheed Martin ($305M),DOJ OIG Audit 06-14
+M-02,Phase 1: Web Portal & Workboxes,2006-03-14,2007-04-30,2006-03-14,2007-06-19,Completed,2,Sentinel Web Portal & Workbox features deployed,DOJ OIG Audit 07-40
+M-03,Phase 2 Segment 1: Core Case Management,2007-05-01,2008-05-31,2007-06-20,2008-07-15,Completed,2,Case file tracking & index migration,DOJ OIG Audit 09-05
+M-04,Phase 2 Segment 2: Information Sharing,2008-06-01,2008-12-31,2008-07-16,2008-12-20,Completed,0,Inter-agency intelligence sharing tools,DOJ OIG Audit 09-05
+M-05,Phase 2 Segment 3: Workflow & Security Integration,2009-01-01,2009-09-30,2009-01-01,2009-12-31,Deferred,3,Security clearance tools & initial workflows,DOJ OIG Audit 10-03
+M-06,Phase 2 Segment 4: Electronic Forms & Enterprise Portal,2009-10-01,2010-05-31,2010-01-01,2010-08-15,Cancelled/Halted,3,Partial Stop-Work Order to Lockheed Martin ($405M spent),DOJ OIG Audit 10-22
+M-07,Agile Transition & Sprint 0 Setup,2010-08-16,2010-10-31,2010-08-16,2010-10-31,Completed,0,"In-house ITED team formed, Agile backlog established",DOJ OIG Audit 11-01
+M-08,Agile Development (Sprints 1 - 33),2010-11-01,2012-05-31,2010-11-01,2012-05-15,Completed,0,"670 User Stories / 3,093 Story Points completed ($32.6M Agile cost)",DOJ OIG Audit 12-08
+M-09,Special Agent Field Evaluation (SFE),2012-01-15,2012-05-31,2012-01-15,2012-05-30,Completed,0,700+ Special Agents testing & UAT sign-off,DOJ OIG Audit 12-08
+M-10,Full Federal Deployment (Go-Live),2012-07-01,2012-07-01,2012-07-01,2012-07-01,Completed,0,Nationwide rollout across all 56 FBI Field Offices,DOJ OIG Audit 12-38
+M-11,Post-Deployment Maintenance & Sentinel 1.5,2012-07-02,2014-09-30,2012-07-02,2014-09-30,Operational,0,Sentinel 1.5 upgrade & $88.1M cumulative O&M,DOJ OIG Audit 14-31

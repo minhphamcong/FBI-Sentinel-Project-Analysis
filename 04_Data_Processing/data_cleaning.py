@@ -11,18 +11,18 @@ def process_evidence_log(base_dir):
         
     print(f"Đang đọc dữ liệu từ: {raw_file}...")
     df_raw = pd.read_excel(raw_file, sheet_name="Evidence_Log")
-    
-    # Chuẩn hóa tên cột: tự động loại bỏ khoảng trắng thừa
     df_raw.columns = [str(col).strip() for col in df_raw.columns]
-    print(f"Danh sách các cột đã ghi nhận: {df_raw.columns.tolist()}")
     
-    # Kiểm tra cột bắt buộc
-    if "Data_Domain" not in df_raw.columns or "Mapped_PM_Tool" not in df_raw.columns:
-        raise KeyError(f"Thiếu cột 'Data_Domain' hoặc 'Mapped_PM_Tool'. Các cột hiện có: {df_raw.columns.tolist()}")
+    # Check core columns
+    required_cols = ["Evidence_ID", "Data_Domain", "Mapped_PM_Tool"]
+    for col in required_cols:
+        if col not in df_raw.columns:
+            raise KeyError(f"Thiếu cột bắt buộc '{col}'. Các cột hiện có: {df_raw.columns.tolist()}")
 
-    # 1. LỌC VÀ CHUẨN HÓA DỮ LIỆU COST BASELINE
 
-    print("\n[1/2] Đang xử lý dữ liệu Cost Baseline...")
+    # 1. COST BASELINE
+
+    print("\n[1/4] Đang xử lý dữ liệu Cost Baseline...")
     df_cost = df_raw[
         (df_raw["Data_Domain"].astype(str).str.strip().str.lower() == "cost baseline") |
         (df_raw["Mapped_PM_Tool"].astype(str).str.strip().str.lower() == "cost baseline")
@@ -46,7 +46,6 @@ def process_evidence_log(base_dir):
             "Actual_Cost_USD": float(row["Extracted_Metric_Value"]) if pd.notnull(row.get("Extracted_Metric_Value")) else 0,
             "Variance_USD": 0
         })
-        
         clean_cost_rows.append({
             "Evidence_ID": ev_id,
             "Source_Doc": row.get("Source_Doc", ""),
@@ -60,15 +59,14 @@ def process_evidence_log(base_dir):
             "Analytical_Note": row.get("Analytical_Note", ""),
             "Verification_Status": row.get("Verification_Status", "")
         })
-        
     df_cost_clean = pd.DataFrame(clean_cost_rows)
     cost_csv_path = os.path.join(clean_dir, "project_cost_clean.csv")
     df_cost_clean.to_csv(cost_csv_path, index=False, encoding="utf-8-sig")
-    print(f" Đã xuất thành công: {cost_csv_path} ({len(df_cost_clean)} bản ghi)")
+    print(f" Đã xuất: {cost_csv_path} ({len(df_cost_clean)} bản ghi)")
 
-    # 2. LỌC VÀ CHUẨN HÓA DỮ LIỆU RISK REGISTER
+    # 2. RISK REGISTER
 
-    print("\n[2/2] Đang xử lý dữ liệu Risk Register...")
+    print("\n[2/4] Đang xử lý dữ liệu Risk Register...")
     df_risk = df_raw[
         (df_raw["Data_Domain"].astype(str).str.strip().str.lower() == "risk register") |
         (df_raw["Mapped_PM_Tool"].astype(str).str.strip().str.lower().isin(["risk register", "risk matrix"]))
@@ -89,47 +87,81 @@ def process_evidence_log(base_dir):
     for idx, row in df_risk.iterrows():
         ev_id = str(row["Evidence_ID"]).strip()
         r_info = risk_details.get(ev_id, {
-            "Risk_Code": f"RSK-{idx+1:02d}",
-            "Risk_Title": str(row.get("Raw_Evidence", ""))[:50] + "...",
-            "Probability": 3,
-            "Impact": 3,
-            "Category": "General"
+            "Risk_Code": f"RSK-{idx+1:02d}", "Risk_Title": str(row.get("Raw_Evidence", ""))[:50] + "...",
+            "Probability": 3, "Impact": 3, "Category": "General"
         })
-        
-        prob = r_info["Probability"]
-        imp = r_info["Impact"]
+        prob, imp = r_info["Probability"], r_info["Impact"]
         risk_score = prob * imp
+        risk_level = "Critical" if risk_score >= 15 else ("High" if risk_score >= 12 else ("Medium" if risk_score >= 6 else "Low"))
         
-        if risk_score >= 15:
-            risk_level = "Critical"
-        elif risk_score >= 12:
-            risk_level = "High"
-        elif risk_score >= 6:
-            risk_level = "Medium"
-        else:
-            risk_level = "Low"
-            
         clean_risk_rows.append({
-            "Risk_Code": r_info["Risk_Code"],
-            "Risk_Title": r_info["Risk_Title"],
+            "Risk_Code": r_info["Risk_Code"], "Risk_Title": r_info["Risk_Title"], "Evidence_ID": ev_id,
+            "Source_Doc": row.get("Source_Doc", ""), "Page_Section": row.get("Page_Section", ""),
+            "Category": r_info["Category"], "Probability": prob, "Impact": imp,
+            "Risk_Score": risk_score, "Risk_Level": risk_level, "Context_Phase": row.get("Context_Phase", ""),
+            "Raw_Evidence": row.get("Raw_Evidence", ""), "Analytical_Note": row.get("Analytical_Note", ""),
+            "Verification_Status": row.get("Verification_Status", "")
+        })
+    df_risk_clean = pd.DataFrame(clean_risk_rows)
+    risk_csv_path = os.path.join(clean_dir, "project_risks_clean.csv")
+    df_risk_clean.to_csv(risk_csv_path, index=False, encoding="utf-8-sig")
+    print(f" Đã xuất: {risk_csv_path} ({len(df_risk_clean)} bản ghi)")
+
+    # 3. SCHEDULE / TIMELINE
+
+    print("\n[3/4] Đang xử lý dữ liệu Schedule / Timeline...")
+    df_time = df_raw[
+        (df_raw["Data_Domain"].astype(str).str.strip().str.lower().str.contains("schedule|timeline")) |
+        (df_raw["Mapped_PM_Tool"].astype(str).str.strip().str.lower().isin(["gantt chart", "milestone chart", "sprint backlog", "burndown chart"]))
+    ].copy()
+    
+    clean_time_rows = []
+    for idx, row in df_time.iterrows():
+        ev_id = str(row["Evidence_ID"]).strip()
+        clean_time_rows.append({
+            "Milestone_ID": f"MS-{idx+1:02d}",
             "Evidence_ID": ev_id,
             "Source_Doc": row.get("Source_Doc", ""),
             "Page_Section": row.get("Page_Section", ""),
-            "Category": r_info["Category"],
-            "Probability": prob,
-            "Impact": imp,
-            "Risk_Score": risk_score,
-            "Risk_Level": risk_level,
             "Context_Phase": row.get("Context_Phase", ""),
+            "Mapped_PM_Tool": row.get("Mapped_PM_Tool", ""),
+            "Metric_Value": row.get("Extracted_Metric_Value", ""),
             "Raw_Evidence": row.get("Raw_Evidence", ""),
             "Analytical_Note": row.get("Analytical_Note", ""),
             "Verification_Status": row.get("Verification_Status", "")
         })
-        
-    df_risk_clean = pd.DataFrame(clean_risk_rows)
-    risk_csv_path = os.path.join(clean_dir, "project_risks_clean.csv")
-    df_risk_clean.to_csv(risk_csv_path, index=False, encoding="utf-8-sig")
-    print(f" Đã xuất thành công: {risk_csv_path} ({len(df_risk_clean)} bản ghi)")
+    df_time_clean = pd.DataFrame(clean_time_rows)
+    time_csv_path = os.path.join(clean_dir, "project_timeline_clean.csv")
+    df_time_clean.to_csv(time_csv_path, index=False, encoding="utf-8-sig")
+    print(f" Đã xuất: {time_csv_path} ({len(df_time_clean)} bản ghi)")
+
+    # 4. HUMAN CAPITAL / RESOURCES
+
+    print("\n[4/4] Đang xử lý dữ liệu Human Capital / Resources...")
+    df_res = df_raw[
+        (df_raw["Data_Domain"].astype(str).str.strip().str.lower().str.contains("human capital|resource")) |
+        (df_raw["Mapped_PM_Tool"].astype(str).str.strip().str.lower().isin(["raci matrix", "resource histogram", "org chart", "stakeholder matrix", "resource risk"]))
+    ].copy()
+    
+    clean_res_rows = []
+    for idx, row in df_res.iterrows():
+        ev_id = str(row["Evidence_ID"]).strip()
+        clean_res_rows.append({
+            "Resource_Metric_ID": f"RES-{idx+1:02d}",
+            "Evidence_ID": ev_id,
+            "Source_Doc": row.get("Source_Doc", ""),
+            "Page_Section": row.get("Page_Section", ""),
+            "Context_Phase": row.get("Context_Phase", ""),
+            "Mapped_PM_Tool": row.get("Mapped_PM_Tool", ""),
+            "Metric_Value": row.get("Extracted_Metric_Value", ""),
+            "Raw_Evidence": row.get("Raw_Evidence", ""),
+            "Analytical_Note": row.get("Analytical_Note", ""),
+            "Verification_Status": row.get("Verification_Status", "")
+        })
+    df_res_clean = pd.DataFrame(clean_res_rows)
+    res_csv_path = os.path.join(clean_dir, "project_resources_clean.csv")
+    df_res_clean.to_csv(res_csv_path, index=False, encoding="utf-8-sig")
+    print(f" Đã xuất: {res_csv_path} ({len(df_res_clean)} bản ghi)")
 
 if __name__ == "__main__":
     project_path = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
